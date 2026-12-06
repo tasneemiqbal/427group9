@@ -1,0 +1,65 @@
+{
+  "total_postings": 123849,
+  "postings_with_applies": 23320,
+  "postings_dropped_missing_applies": 100529,
+  "pct_dropped": 81.2,
+  "by_type": {
+    "SimpleOnsiteApply": {
+      "postings": 8192,
+      "with_applies": 1947,
+      "mean_applies": 8.68,
+      "median_applies": 2.0
+    },
+    "ComplexOnsiteApply": {
+      "postings": 31049,
+      "with_applies": 11638,
+      "mean_applies": 14.24,
+      "median_applies": 4.0
+    },
+    "OffsiteApply": {
+      "postings": 84607,
+      "with_applies": 9734,
+      "mean_applies": 6.61,
+      "median_applies": 2.0
+    }
+  },
+  "ratio_complex_vs_offsite": 2.15,
+  "ratio_simple_vs_offsite": 1.313,
+  "applies_per_view": {
+    "SimpleOnsiteApply": {
+      "mean": 0.192,
+      "median": 0.167
+    },
+    "ComplexOnsiteApply": {
+      "mean": 0.202,
+      "median": 0.176
+    },
+    "OffsiteApply": {
+      "mean": 0.143,
+      "median": 0.125
+    }
+  },
+  "powerlaw_alpha": 2.0,
+  "max_applies": 967,
+  "top10_share_pct": 63.18,
+  "top1_share_pct": 21.98,
+  "bottom50_share_pct": 6.47,
+  "remote": {
+    "remote_mean": 20.76,
+    "remote_median": 6.0,
+    "remote_n": 6415,
+    "not_remote_mean": 6.73,
+    "not_remote_median": 2.0,
+    "not_remote_n": 16905,
+    "ratio": 3.08
+  },
+  "per_hour": {
+    "n": 7619,
+    "median": 0.113,
+    "mean": 0.452,
+    "pct_at_least_1_per_hour": 9.6,
+    "pct_at_least_10_per_hour": 0.37,
+    "max": 44.7,
+    "collection_end": "2024-04-20 00:26:56"
+  }
+}
