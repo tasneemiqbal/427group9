@@ -2,7 +2,7 @@
 
 ### Application congestion and priority signaling in LinkedIn job markets
 
-**CECS 427 · Group 9** · Julia · Randy · Manny · Tasneem · Bighani · Diego · Steven
+**CECS 427 · Group 9** · Julia · Randy · Tasneem · Bighani · Diego · Steven
 
 > **Thesis.** Easy Apply turns job searching into a Prisoner's Dilemma: mass applying is every candidate's dominant
 > strategy, which floods recruiters and lowers match quality for everyone. Using 124K LinkedIn postings, we show this
