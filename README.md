@@ -1,94 +1,112 @@
 # 500 Applicants in an Hour
-# Analyzing Application Congestion and Preference Signaling in LinkedIn Job Markets
 
-CECS 427 — Group 9
+### Application congestion and priority signaling in LinkedIn job markets
 
-# Project Overview
+**CECS 427 · Group 9** · Julia · Randy · Manny · Tasneem · Bighani · Diego · Steven
 
-This project investigates application congestion in online job markets, particularly how low-friction application mechanisms such as LinkedIn Easy Apply may incentivize widespread applications.
+> **Thesis.** Easy Apply turns job searching into a Prisoner's Dilemma: mass applying is every candidate's dominant
+> strategy, which floods recruiters and lowers match quality for everyone. Using 124K LinkedIn postings, we show this
+> congestion in real data and propose a limited **priority-signal** mechanism, already proven in the economics job
+> market, that brings meaningful information back to applications.
 
-We analyze real-world LinkedIn job posting data and propose a limited priority-signaling mechanism to improve applicant-employer matching under constrained recruiter screening capacity.
+<p align="center">
+  <img src="figures/fig1_applies_by_type.png" width="49%" alt="Applications per posting by application type">
+  <img src="figures/fig4_concentration.png" width="49%" alt="Top 10% of postings get 63% of applications">
+</p>
 
-# Course Concepts
+---
 
-- Graph theory and bipartite networks
-- Degree centrality and degree distributions
-- Game theory and strategic decision-making
-- Matching markets
-- Preference signaling and resource scarcity
-- Deferred acceptance algorithm
+## Key findings at a glance
 
-# Dataset
+| | Finding |
+| :--- | :--- |
+| **63.18%** | of recorded applications go to the top 10% of postings |
+| **2.15×** | more applications on Complex Onsite postings than Offsite (Easy Apply: **+31.3%**) |
+| **19–20 vs. 14** | applications per 100 views, on-LinkedIn vs. offsite: less friction, more applicants |
+| **α ≈ 2.0** | power-law exponent of applications per posting; the busiest posting got 967 |
+| **+14.7%** | preference satisfaction with 2 priority signals when recruiters screen 5 per job (72.42 → 83.03) |
+| **< 1%** | drop in qualification score with signals (94.48 → 93.63); 100% of jobs filled either way |
 
-LinkedIn Job Postings (2023–2024)
-https://www.kaggle.com/datasets/arshkon/linkedin-job-postings
+## Contents
 
-The original dataset contains 123,849 job postings. 23,320 contain recorded application counts and are used for volume analysis.
+- [Course concepts](#course-concepts)
+- [Quick start](#quick-start)
+- [Figures](#figures)
+- [Dataset](#dataset)
+- [Simulation](#simulation)
+- [Repository structure](#repository-structure)
+- [Limitations](#limitations)
 
-Download the dataset and place `postings.csv` inside `data/`:
+## Course concepts
+
+| Concept | Question it answers | Where |
+| :--- | :--- | :--- |
+| **Game theory**: Prisoner's Dilemma, Nash equilibrium | Why does everyone mass apply even though it hurts everyone? | Report: Model |
+| **Network traffic**: Braess's Paradox | How can making applying easier make hiring worse? | Report: Model; Fig 1, 2 |
+| **Matching markets**: bipartite graphs, constricted sets, deferred acceptance | Why do good applicants and open jobs miss each other? | `simulation.py`; Fig 5, 7 |
+| **Information cascades**: herding, Bayes' rule | Why does a free application say so little? | Report: Proposed Solution; Fig 6 |
+| **Power laws**: rich-get-richer | Is the flood spread evenly or concentrated? | `analysis.py`; Fig 3, 4 |
+
+## Quick start
 
 ```bash
-curl -L -o data/linkedin.zip https://www.kaggle.com/api/v1/datasets/download/arshkon/linkedin-job-postings
-unzip data/linkedin.zip postings.csv -d data/
-```
-
-The raw data is not committed (see `.gitignore`).
-
-# Project Structure
-
-```
-.
-├── analysis.py              dataset cleaning, statistics, working charts
-├── simulation.py            synthetic matching market and priority-signaling experiments
-├── scripts/make_figures.py  final report and slide figures
-├── data/                    postings.csv and cleaned_postings.csv (not committed)
-├── results/                 statistics and simulation outputs (CSV, JSON)
-│   └── charts/              working charts from analysis.py and simulation.py
-├── figures/                 final figures for the report and slides (PNG, 200 dpi)
-├── docs/
-│   ├── figure_captions.md   report captions and where each figure goes
-│   └── slide3_data.md       slide 3 layout and speaker notes
-└── requirements.txt         Python dependencies
-```
-
-# Installation
+# 1. Set up
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# Running Analysis
-python3 analysis.py
+# 2. Get the data (about 165 MB zipped)
+curl -L -o data/linkedin.zip https://www.kaggle.com/api/v1/datasets/download/arshkon/linkedin-job-postings
+unzip data/linkedin.zip postings.csv -d data/
 
-
-# Running Simulation
-python3 simulation.py --capacity 5
-python3 simulation.py --capacity 10
+# 3. Run everything
+python3 analysis.py                      # cleaning, statistics, working charts
+python3 simulation.py --capacity 5       # priority-signal simulation, one run per
+python3 simulation.py --capacity 10      #   recruiter screening capacity
 python3 simulation.py --capacity 15
+python3 scripts/make_figures.py          # final report and slide figures
+```
 
-Each scenario runs 100 trials using a fixed random seed for reproducibility.
+Every number in the report and slides is reproduced by these commands.
 
-# Building the Final Figures
-python3 scripts/make_figures.py
+## Figures
 
-Run this after `simulation.py` so the simulation figure picks up the latest results. It writes seven PNGs to `figures/`
-and every number they quote to `results/figure_summary.json`, in about 5 seconds.
+Final figures live in [`figures/`](figures/) (PNG, 200 dpi). Captions and report placement are in
+[`docs/figure_captions.md`](docs/figure_captions.md).
 
-| File | Shows | Course topic |
-|---|---|---|
-| `fig1_applies_by_type.png` | Applications per posting by application type | Game theory, Braess |
-| `fig2_applies_per_view.png` | Applications per 100 views by application type | Braess (friction) |
-| `fig3_loglog_distribution.png` | Distribution of applications per posting, log-log | Power laws |
-| `fig4_concentration.png` | Cumulative share of applications by posting rank | Power laws, matching |
-| `fig5_remote_vs_onsite.png` | Remote vs. not-remote applications per posting | Matching (constricted sets) |
-| `fig6_applies_per_hour.png` | Applications per hour since first listed (proxy) | Cascades |
-| `fig7_simulation.png` | Preference satisfaction with vs. without signals | Matching markets, signaling |
+| | | |
+| :---: | :---: | :---: |
+| <img src="figures/fig1_applies_by_type.png" width="280"> | <img src="figures/fig2_applies_per_view.png" width="280"> | <img src="figures/fig3_loglog_distribution.png" width="280"> |
+| **1.** Applications by application type | **2.** Applications per 100 views | **3.** Log-log distribution (power law) |
+| <img src="figures/fig4_concentration.png" width="280"> | <img src="figures/fig5_remote_vs_onsite.png" width="280"> | <img src="figures/fig6_applies_per_hour.png" width="280"> |
+| **4.** Concentration: top 10% get 63% | **5.** Remote vs. not remote | **6.** Applications per hour (proxy) |
+| <img src="figures/fig7_simulation.png" width="280"> | | |
+| **7.** Simulation: signals vs. no signals | | |
 
-Captions are in `docs/figure_captions.md`.
+## Dataset
 
-# Simulation Parameters
+[LinkedIn Job Postings (2023–2024)](https://www.kaggle.com/datasets/arshkon/linkedin-job-postings) by arshkon on
+Kaggle: **123,849** postings, of which **23,320** have a recorded application count and are used for volume analysis.
+The raw data is not committed (see `.gitignore`).
+
+| `application_type` | Meaning | Postings | With `applies` | Mean applies | Median |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| `SimpleOnsiteApply` | Easy Apply on LinkedIn | 8,192 | 1,947 | 8.68 | 2 |
+| `ComplexOnsiteApply` | Longer application form on LinkedIn | 31,049 | 11,638 | 14.24 | 4 |
+| `OffsiteApply` | Redirects to the company's site | 84,607 | 9,734 | 6.61 | 2 |
+
+## Simulation
+
+`simulation.py` builds a synthetic job market and compares two systems over 100 trials:
+
+- **Traditional.** Recruiters screen applicants by a noisy qualification score.
+- **Priority signaling.** Each applicant marks their top 2 applications as priority, and recruiters give signaled
+  applicants a ranking bonus.
+
+Jobs and applicants are then matched with job-proposing deferred acceptance.
 
 | Parameter | Value |
-|---|---:|
+| :--- | ---: |
 | Applicants | 100 |
 | Jobs | 10 |
 | Applications per applicant | 5 |
@@ -99,24 +117,41 @@ Captions are in `docs/figure_captions.md`.
 | Trials per scenario | 100 |
 | Random seed | 42 |
 
-# Key Findings
+| Screening capacity | Preference satisfaction, no signals → signals | Gain |
+| :--- | :--- | ---: |
+| 5 per job | 72.42 → 83.03 | +14.7% |
+| 10 per job | 72.32 → 76.17 | +5.3% |
+| 15 per job | 72.05 → 73.91 | +2.6% |
 
-- The top 10% of analyzed postings receive 63.18% of recorded applications.
-- Complex Onsite Apply postings receive 2.15 times as many recorded applications on average as Offsite Apply postings.
-- Simple Onsite Apply postings receive approximately 31.3% more recorded applications on average than Offsite Apply postings, while Complex Onsite Apply postings receive 115.4% more. These findings support the hypothesis that on-platform application mechanisms may reinforce application congestion.
-- Priority signaling produces the largest preference satisfaction improvement when screening capacity is most constrained.
-- Under a screening capacity of five, preference satisfaction increases from 72.42 to 83.03, while average qualification scores decrease from 94.48 to 93.63.
-- Both matching mechanisms maintain a 100% job fulfillment rate across all tested scenarios.
-- On-platform applying converts more viewers: 19.2 applications per 100 views for Simple Onsite and 20.2 for Complex Onsite, against 14.3 for Offsite.
-- Applications per posting follow a power law with exponent α ≈ 2.0 (fit on 5–200 applications); the most-applied posting received 967.
-- Remote postings average 20.76 applications, 3.08× the 6.73 for postings not marked remote.
+Signals help most when recruiters can read the fewest applications.
 
-# Limitations
+## Repository structure
 
-The dataset contains substantial missing application-count data: 100,529 of 123,849 postings (81.2%) have no `applies` value. Missingness is not random; only 11.5% of Offsite postings have a count, since LinkedIn cannot count applications submitted on a company's own site. Counts are a snapshot from March–April 2024, and observed associations do not establish causation.
+```
+.
+├── analysis.py              dataset cleaning, statistics, working charts
+├── simulation.py            synthetic matching market and priority-signaling experiments
+├── scripts/
+│   └── make_figures.py      final report and slide figures
+├── figures/                 final figures for the report and slides
+├── results/                 statistics and simulation outputs (CSV, JSON)
+│   └── charts/              working charts from analysis.py and simulation.py
+├── docs/
+│   ├── figure_captions.md   report captions and where each figure goes
+│   └── slide3_data.md       slide 3 layout and speaker notes
+├── data/                    postings.csv goes here (not committed)
+└── requirements.txt         Python dependencies
+```
 
-Applications per hour (`fig6`) is a proxy. The data has no collection timestamp and none of the 1,073 closed postings have `applies`, so posting age is measured to the latest `listed_time` in the file. For postings 1–48 hours old, the median is 0.11 applications per hour and the fastest is 45; no posting in this snapshot reaches 500 in an hour.
+## Limitations
 
-The simulation uses synthetic applicants, hypothetical screening parameters, and assumed truthful preference signaling. Its results illustrate potential benefits rather than establish real-world effectiveness.
-
-Priority signaling is intended to improve screening and matching outcomes, not directly reduce application volume.
+- **Missing data.** 100,529 of 123,849 postings (81.2%) have no `applies` value. Missingness is not random: only
+  11.5% of Offsite postings have a count, since LinkedIn cannot count applications submitted on a company's own site.
+- **Snapshot, not final counts.** Counts come from March–April 2024 and were recorded while postings were still open.
+- **Correlation, not causation.** Postings using on-LinkedIn applying may differ in other ways (company size, role type).
+- **Applications per hour is a proxy.** The data has no collection timestamp, so posting age is measured to the latest
+  `listed_time` in the file. For postings 1–48 hours old, the median is 0.11 applications per hour and the fastest is
+  45; no posting in this snapshot reaches 500 in an hour.
+- **Synthetic simulation.** Applicants, screening parameters and truthful signaling are assumed. The results show
+  potential benefits rather than real-world effectiveness, and signaling is meant to improve matching, not reduce
+  application volume.
